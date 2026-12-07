@@ -10,10 +10,21 @@ const products = [
 ];
 
 // DOM elements
-const productList = document.getElementById("product-list");
+const cartList = document.getElementById("cart-list");
+const clearCartBtn = document.getElementById("clear-cart-btn");
+
+function getCart() {
+  const stored = window.sessionStorage.getItem("cart");
+  return stored ? JSON.parse(stored) : [];
+}
+
+function saveCart(cart) {
+  window.sessionStorage.setItem("cart", JSON.stringify(cart));
+}
 
 // Render product list
 function renderProducts() {
+  productList.innerHTML = "";
   products.forEach((product) => {
     const li = document.createElement("li");
     li.innerHTML = `${product.name} - $${product.price} <button class="add-to-cart-btn" data-id="${product.id}">Add to Cart</button>`;
@@ -22,17 +33,43 @@ function renderProducts() {
 }
 
 // Render cart list
-function renderCart() {}
+function renderCart() {
+  cartList.innerHTML = "";
+  const cart = getCart();
+  cart.forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = `${item.name} - $${item.price}`;
+    cartList.appendChild(li);
+  });
+}
 
-// Add item to cart
-function addToCart(productId) {}
+function addToCart(productId) {
+  const product = products.find((p) => p.id === Number(productId));
+  if (!product) return;
+  const cart = getCart();
+  cart.push({ id: product.id, name: product.name, price: product.price });
+  saveCart(cart);
+  renderCart();
+}
 
-// Remove item from cart
-function removeFromCart(productId) {}
+function removeFromCart(productId) {
+  const cart = getCart().filter((item) => item.id !== Number(productId));
+  saveCart(cart);
+  renderCart();
+}
 
-// Clear cart
-function clearCart() {}
+function clearCart() {
+  window.sessionStorage.removeItem("cart");
+  renderCart();
+}
 
-// Initial render
+productList.addEventListener("click", (e) => {
+  if (e.target.classList.contains("add-to-cart-btn")) {
+    addToCart(e.target.dataset.id);
+  }
+});
+
+clearCartBtn.addEventListener("click", clearCart);
+
 renderProducts();
 renderCart();
